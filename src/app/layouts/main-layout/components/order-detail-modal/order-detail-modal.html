@@ -1,0 +1,215 @@
+<!-- Backdrop -->
+<div
+  data-backdrop
+  (click)="onBackdropClick($event)"
+  class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-[2px]"
+>
+
+  <!-- Modal panel — max height so it never overflows the viewport -->
+  <div class="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl shadow-slate-900/20 border border-slate-200/60 flex flex-col max-h-[88vh]">
+
+    <!-- ── Header ── -->
+    <div class="flex items-start justify-between px-6 pt-5 pb-4 border-b border-slate-100 flex-shrink-0">
+      <div class="flex items-center gap-3">
+        <!-- Icon -->
+        <div class="h-9 w-9 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4.5 w-4.5 text-blue-600 h-[18px] w-[18px]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 10V7" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-sm font-semibold text-slate-900 leading-tight">Order Details</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5 font-mono">{{ order().orderNumber }}</p>
+        </div>
+      </div>
+
+      <!-- Status badge + close -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <span
+          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold"
+          [class]="getStatusClass(order().status)"
+        >
+          <span class="h-1 w-1 rounded-full flex-shrink-0" [class]="getStatusDotClass(order().status)"></span>
+          {{ getStatusLabel(order().status) }}
+        </span>
+
+        <button
+          (click)="close.emit()"
+          class="h-7 w-7 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-all"
+          title="Close"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Scrollable body ── -->
+    <div class="overflow-y-auto flex-1 px-6 py-5 space-y-5">
+
+      <!-- Section: Identifiers -->
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Identifiers</p>
+        <div class="grid grid-cols-2 gap-3">
+
+          <!-- <div class="bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+            <p class="text-[10px] text-slate-400 font-medium mb-1">Internal ID</p>
+            <p class="text-xs font-bold text-slate-700 font-mono">{{ order().id }}</p>
+          </div> -->
+
+          <div class="bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+            <p class="text-[10px] text-slate-400 font-medium mb-1">Order Number</p>
+            <p class="text-xs font-bold text-blue-600 font-mono">{{ order().orderNumber }}</p>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+            <p class="text-[10px] text-slate-400 font-medium mb-1">SKU Code</p>
+            <p class="text-xs font-bold text-slate-700 font-mono">{{ order().skuCode }}</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="h-px bg-slate-100"></div>
+
+      <!-- Section: Customer -->
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Customer</p>
+        <div class="grid grid-cols-1 gap-3">
+
+          <div class="flex items-center gap-3 bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+            <div class="h-8 w-8 rounded-full bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-xs flex-shrink-0">
+              {{ order().customerName.charAt(0) }}
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-400 font-medium">Customer Name</p>
+              <p class="text-xs font-semibold text-slate-800 mt-0.5">{{ order().customerName }}</p>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+            <p class="text-[10px] text-slate-400 font-medium mb-1">Delivery Address</p>
+            <p class="text-xs text-slate-700 leading-relaxed">{{ order().address }}</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="h-px bg-slate-100"></div>
+
+      <!-- Section: Quantities -->
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Quantities</p>
+
+        <!-- Fulfilment progress bar -->
+        <div class="bg-slate-50 rounded-xl px-4 py-3.5 border border-slate-100 mb-3">
+          <div class="flex items-center justify-between mb-2">
+            <p class="text-[10px] text-slate-400 font-medium">Allocation Progress</p>
+            <p class="text-[10px] font-bold"
+               [class]="getAllocRatio(order()) === 0 ? 'text-slate-400'
+                       : getAllocRatio(order()) < 100 ? 'text-amber-500'
+                       : 'text-emerald-600'"
+            >{{ getAllocRatio(order()) }}%</p>
+          </div>
+          <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div
+              class="h-full rounded-full transition-all duration-500"
+              [class]="getAllocBarClass(order())"
+              [style.width]="getAllocRatio(order()) + '%'"
+            ></div>
+          </div>
+          <div class="flex justify-between mt-1.5">
+            <span class="text-[10px] text-slate-400">{{ order().allocatedQty }} allocated</span>
+            <span class="text-[10px] text-slate-400">{{ order().requestedQty }} requested</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+
+          <div class="bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+            <p class="text-[10px] text-slate-400 font-medium mb-1">Requested Qty</p>
+            <p class="text-xl font-bold text-slate-900 leading-none">{{ order().requestedQty }}</p>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+            <p class="text-[10px] text-slate-400 font-medium mb-1">Allocated Qty</p>
+            <p class="text-xl font-bold leading-none"
+               [class]="getAllocRatio(order()) === 0 ? 'text-slate-400'
+                       : getAllocRatio(order()) < 100 ? 'text-amber-500'
+                       : 'text-emerald-600'"
+            >{{ order().allocatedQty }}</p>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+            <p class="text-[10px] text-slate-400 font-medium mb-1">Unallocated Qty</p>
+            <p class="text-xl font-bold text-slate-500 leading-none">
+              {{ order().requestedQty - order().allocatedQty }}
+            </p>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+            <p class="text-[10px] text-slate-400 font-medium mb-1">MRP</p>
+            <p class="text-xl font-bold text-slate-900 leading-none">
+              {{ order().mrp }}
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="h-px bg-slate-100"></div>
+
+      <!-- Section: Timestamps -->
+      <div>
+        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Timeline</p>
+        <div class="bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+          <div class="flex items-center gap-2.5">
+            <div class="h-7 w-7 rounded-lg bg-white border border-slate-200 flex items-center justify-center flex-shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-[10px] text-slate-400 font-medium">Created At</p>
+              <p class="text-xs font-semibold text-slate-700 mt-0.5">
+                {{ order().createdAt | date: 'dd MMM yyyy, hh:mm a' }}
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Footer ── -->
+    <div class="px-6 py-4 border-t border-slate-100 flex items-center justify-between flex-shrink-0 bg-slate-50/50 rounded-b-2xl">
+      <button
+        (click)="close.emit()"
+        class="px-4 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition-all"
+      >
+        Close
+      </button>
+
+      <button
+        [disabled]="order().status === 'COMPLETED'"
+        [title]="order().status === 'COMPLETED' ? 'Already completed' : 'Allocate this order'"
+        class="px-4 py-2 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5"
+        [class]="order().status === 'COMPLETED'
+          ? 'bg-slate-100 text-slate-300 border border-slate-200 cursor-not-allowed'
+          : 'bg-blue-600 text-white hover:bg-blue-700 shadow-sm shadow-blue-500/20 cursor-pointer'"
+      >
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        Allocate Order
+      </button>
+    </div>
+
+  </div>
+</div>
+
+

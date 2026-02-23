@@ -1,0 +1,94 @@
+<!-- Backdrop -->
+@if (open()) {
+  <div
+    class="fixed inset-0 z-30 bg-slate-900/25 backdrop-blur-[1px]"
+    (click)="close()"
+    aria-hidden="true"
+  ></div>
+}
+
+<!-- Panel + toggle tab as one unit — sits below the KPI button (top-14 + offset) -->
+<div
+  class="analytics-sidebar fixed left-0 bottom-0 z-40 flex"
+  style="bottom: 0; transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); will-change: transform;"
+  [class.translate-x-0]="open()"
+  [class.-translate-x-[268px]]="!open()"
+>
+
+  <!-- Panel -->
+  <aside class="w-[268px] bg-white border-r border-slate-200/80 shadow-2xl shadow-slate-900/10 flex flex-col">
+
+    <!-- Panel header -->
+    <div class="flex items-center justify-between px-4 py-3.5 border-b border-slate-100 flex-shrink-0 bg-slate-50/60">
+      <div class="flex items-center gap-2">
+        <div class="h-5 w-5 rounded-md bg-violet-500 flex items-center justify-center flex-shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-[11px] font-bold text-slate-700 tracking-tight">Analytics</p>
+          <p class="text-[10px] text-slate-400">Charts coming soon</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Placeholder content -->
+    <div class="flex-1 flex flex-col items-center justify-center gap-3 px-6 py-8 min-h-0">
+      <div class="h-12 w-12 rounded-2xl bg-violet-50 flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+      </div>
+      <div class="text-center">
+        <p class="text-xs font-semibold text-slate-700">Charts Coming Soon</p>
+        <p class="text-[11px] text-slate-400 mt-1 leading-relaxed">Analytics visualizations will be added here — allocation trends, fulfillment rates, and more.</p>
+      </div>
+      <!-- Placeholder skeleton bars -->
+      <div class="w-full space-y-2 mt-2">
+        <div class="h-2 bg-slate-100 rounded-full w-full animate-pulse"></div>
+        <div class="h-2 bg-slate-100 rounded-full w-4/5 animate-pulse"></div>
+        <div class="h-2 bg-slate-100 rounded-full w-3/5 animate-pulse"></div>
+        <div class="h-8 bg-slate-100 rounded-lg w-full animate-pulse mt-3"></div>
+        <div class="h-8 bg-slate-100 rounded-lg w-full animate-pulse"></div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- Toggle tab -->
+  <button
+    (click)="toggle()"
+    class="group self-start mt-4 flex flex-col items-center gap-1.5 px-1.5 py-3 bg-white border border-l-0 border-slate-200 rounded-r-xl shadow-md hover:shadow-lg transition-all duration-200"
+    [title]="open() ? 'Close Analytics panel' : 'Open Analytics panel'"
+  >
+    <div class="flex flex-col gap-[3.5px] w-3.5">
+      <span
+        class="block h-[2px] rounded-full transition-all duration-300"
+        [class]="open()
+          ? 'bg-violet-500 w-3.5 translate-y-[5.5px] rotate-45 origin-center'
+          : 'bg-slate-500 w-3.5 group-hover:bg-slate-700'"
+      ></span>
+      <span
+        class="block h-[2px] rounded-full transition-all duration-300"
+        [class]="open() ? 'opacity-0 w-0' : 'bg-slate-500 w-2.5 group-hover:bg-slate-700'"
+      ></span>
+      <span
+        class="block h-[2px] rounded-full transition-all duration-300"
+        [class]="open()
+          ? 'bg-violet-500 w-3.5 -translate-y-[5.5px] -rotate-45 origin-center'
+          : 'bg-slate-500 w-3.5 group-hover:bg-slate-700'"
+      ></span>
+    </div>
+    <span
+      class="text-[9px] font-bold uppercase tracking-widest transition-colors duration-200"
+      [class]="open() ? 'text-violet-500' : 'text-slate-400 group-hover:text-slate-600'"
+      style="writing-mode: vertical-lr; transform: rotate(180deg);"
+    >{{ open() ? 'Close' : 'Charts' }}</span>
+  </button>
+
+</div>
+
+
+
+

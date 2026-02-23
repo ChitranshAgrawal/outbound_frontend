@@ -1,0 +1,6 @@
+.kpi-card {
+  will-change: transform;
+  &:hover {
+    transform: translateY(-1px);
+  }
+}

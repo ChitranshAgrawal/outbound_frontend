@@ -1,0 +1,319 @@
+<!-- Full-screen blocking backdrop -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-[3px]">
+
+  <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl shadow-slate-900/25 border border-slate-200/60 overflow-hidden flex flex-col"
+       style="max-height: 92vh">
+
+    <!-- ── Overall progress bar (top strip) ─────────────────────────────── -->
+    <div class="h-1 bg-slate-100 relative overflow-hidden flex-shrink-0">
+      @if (errorCount > 0 && isAllDone) {
+        <div class="absolute inset-y-0 left-0 bg-amber-400 transition-all duration-700"
+             [style.width]="overallProgressPercent + '%'"></div>
+      } @else if (isAllDone && errorCount === 0) {
+        <div class="absolute inset-0 bg-emerald-500"></div>
+      } @else {
+        <div class="absolute inset-y-0 left-0 bg-blue-500 transition-all duration-700 ease-in-out"
+             [style.width]="overallProgressPercent + '%'"></div>
+      }
+    </div>
+
+    <!-- ── Modal header ──────────────────────────────────────────────────── -->
+    <div class="px-6 pt-5 pb-4 border-b border-slate-100 flex-shrink-0">
+      <div class="flex items-start justify-between gap-4">
+
+        <div class="flex items-center gap-3 min-w-0">
+          <!-- Animated icon -->
+          <div class="h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all"
+               [class]="isAllDone && errorCount === 0
+                 ? 'bg-emerald-50'
+                 : isAllDone && doneCount === 0
+                   ? 'bg-red-50'
+                   : isAllDone
+                     ? 'bg-amber-50'
+                     : 'bg-blue-50'">
+            @if (!isAllDone || isLoading()) {
+              <svg class="h-5 w-5 text-blue-600 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
+                <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+              </svg>
+            } @else if (errorCount === 0) {
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            } @else if (doneCount === 0) {
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            } @else {
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+            }
+          </div>
+
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-slate-900 leading-tight">Bulk Allocation</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5 truncate">{{ summaryLine }}</p>
+          </div>
+        </div>
+
+        <!-- Stats pills -->
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+          @if (doneCount > 0) {
+            <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2.5 py-1 rounded-full">
+              ✓ {{ doneCount }}
+            </span>
+          }
+          @if (errorCount > 0) {
+            <span class="text-[10px] font-bold text-red-600 bg-red-50 border border-red-200/60 px-2.5 py-1 rounded-full">
+              ✗ {{ errorCount }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <!-- Overall progress fraction bar -->
+      <div class="flex items-center gap-2.5 mt-3">
+        <div class="flex-1 h-1.5 bg-slate-100 rounded-full overflow-hidden">
+          <div class="h-full rounded-full transition-all duration-700"
+               [class]="errorCount > 0 && isAllDone ? 'bg-amber-400' : isAllDone ? 'bg-emerald-500' : 'bg-blue-500'"
+               [style.width]="overallProgressPercent + '%'"></div>
+        </div>
+        <span class="text-[11px] font-bold text-slate-500 flex-shrink-0 tabular-nums">
+          {{ doneCount + errorCount }} / {{ total }}
+        </span>
+      </div>
+    </div>
+
+    <!-- ── ZONE A: Current order step animation ───────────────────────────── -->
+    @if (!isAllDone) {
+      <div class="px-6 py-4 border-b border-slate-100 flex-shrink-0 bg-slate-50/40">
+
+        <!-- Current order identification -->
+        <div class="flex items-center gap-2 mb-3">
+          <div class="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse flex-shrink-0"></div>
+          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Currently Processing</p>
+          <div class="flex-1 h-px bg-slate-200"></div>
+          <span class="text-[11px] font-bold font-mono text-blue-700 bg-blue-50 border border-blue-200/60 px-2 py-0.5 rounded-md">
+            {{ isLoading() ? 'Submitting…' : (activeItem?.orderNumber ?? '—') }}
+          </span>
+        </div>
+
+        @if (isLoading()) {
+          <!-- Pre-flight loading state -->
+          <div class="flex items-center justify-center gap-3 py-4">
+            <svg class="h-4 w-4 text-blue-500 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
+              <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+            <p class="text-xs text-slate-500 font-medium">Sending all orders to allocation service…</p>
+          </div>
+        } @else {
+          <!-- Step progress bar for current order -->
+          <div class="h-0.5 bg-slate-200 rounded-full overflow-hidden mb-3">
+            @if (!errorStep()) {
+              <div class="h-full bg-blue-500 rounded-full transition-all duration-600"
+                   [style.width]="stepProgressPercent + '%'"></div>
+            } @else {
+              <div class="h-full bg-red-400 rounded-full" style="width: 100%"></div>
+            }
+          </div>
+
+          <!-- Steps list (compact) -->
+          <div class="grid grid-cols-2 gap-1">
+            @for (step of steps; track step.key) {
+              <div
+                class="flex items-center gap-2 px-2.5 py-2 rounded-lg transition-all duration-200"
+                [class]="getStepState(step) === 'active' ? 'bg-blue-50 border border-blue-200/60'
+                        : getStepState(step) === 'error'  ? 'bg-red-50 border border-red-200/60'
+                        : getStepState(step) === 'done'   ? 'bg-emerald-50/50 border border-transparent'
+                        : 'border border-transparent'"
+              >
+                <!-- Step dot -->
+                <div class="h-5 w-5 rounded-full flex items-center justify-center flex-shrink-0 transition-all"
+                     [class]="getStepState(step) === 'done'   ? 'bg-emerald-500'
+                             : getStepState(step) === 'active' ? 'bg-blue-500'
+                             : getStepState(step) === 'error'  ? 'bg-red-400'
+                             : 'bg-slate-200'">
+                  @switch (getStepState(step)) {
+                    @case ('done') {
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    }
+                    @case ('active') {
+                      <div class="h-1.5 w-1.5 bg-white rounded-full animate-pulse"></div>
+                    }
+                    @case ('error') {
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-2.5 w-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    }
+                    @default {
+                      <div class="h-1 w-1 bg-slate-400 rounded-full"></div>
+                    }
+                  }
+                </div>
+
+                <!-- Step name -->
+                <p class="text-[10px] font-semibold leading-tight truncate transition-colors"
+                   [class]="getStepState(step) === 'active' ? 'text-blue-700'
+                           : getStepState(step) === 'done'  ? 'text-emerald-700'
+                           : getStepState(step) === 'error' ? 'text-red-600'
+                           : 'text-slate-400'">
+                  {{ step.label }}
+                </p>
+              </div>
+            }
+          </div>
+
+          <!-- Error message for current order -->
+          @if (errorStep() && activeItem) {
+            <div class="mt-3 flex items-start gap-2 bg-red-50 border border-red-200/60 rounded-lg px-3 py-2.5">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-red-400 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <div>
+                <p class="text-[10px] font-bold text-red-600">{{ activeItem.orderNumber }} failed</p>
+                <p class="text-[10px] text-red-500 mt-0.5 leading-relaxed">{{ activeItem.errorMsg ?? 'Allocation could not be completed for this order.' }}</p>
+              </div>
+            </div>
+          }
+        }
+      </div>
+    }
+
+    <!-- ── ZONE B: Order queue list ──────────────────────────────────────── -->
+    <div class="overflow-y-auto flex-1 px-4 py-3 space-y-1.5 min-h-0">
+      <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider px-1 mb-2">Order Queue</p>
+
+      @for (item of items(); track item.orderNumber; let i = $index) {
+        <div
+          class="flex items-center gap-3 px-3 py-2.5 rounded-xl border transition-all duration-300"
+          [class]="item.status === 'active'  ? 'bg-blue-50/70 border-blue-200/60 shadow-sm'
+                 : item.status === 'done'    ? 'bg-emerald-50/40 border-emerald-200/40'
+                 : item.status === 'error'   ? 'bg-red-50/60 border-red-200/50'
+                 : 'bg-slate-50/60 border-slate-100'"
+        >
+          <!-- Status icon -->
+          <div
+            class="h-7 w-7 rounded-full flex items-center justify-center flex-shrink-0 transition-all duration-300"
+            [class]="item.status === 'done'   ? 'bg-emerald-500'
+                   : item.status === 'active' ? 'bg-blue-500'
+                   : item.status === 'error'  ? 'bg-red-400'
+                   : 'bg-slate-200'"
+          >
+            @switch (item.status) {
+              @case ('done') {
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              }
+              @case ('active') {
+                <div class="h-2 w-2 bg-white rounded-full animate-pulse"></div>
+              }
+              @case ('error') {
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              }
+              @default {
+                <span class="text-[10px] font-bold text-slate-400">{{ i + 1 }}</span>
+              }
+            }
+          </div>
+
+          <!-- Order info -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+              <p class="text-xs font-bold font-mono truncate"
+                 [class]="item.status === 'active'  ? 'text-blue-700'
+                        : item.status === 'done'    ? 'text-emerald-700'
+                        : item.status === 'error'   ? 'text-red-600'
+                        : 'text-slate-400'"
+              >{{ item.orderNumber }}</p>
+            </div>
+
+            <!-- Error message inline -->
+            @if (item.status === 'error' && item.errorMsg) {
+              <p class="text-[10px] text-red-400 mt-0.5 leading-snug">{{ item.errorMsg }}</p>
+            }
+
+            <!-- Success summary -->
+            @if (item.status === 'done' && item.allocatedQty != null) {
+              <p class="text-[10px] text-emerald-600 mt-0.5">
+                {{ item.allocatedQty }}/{{ item.requestedQty }} units allocated
+              </p>
+            }
+
+            <!-- Active status sublabel -->
+            @if (item.status === 'active' && !isLoading()) {
+              <p class="text-[10px] text-blue-500 mt-0.5 animate-pulse">Processing…</p>
+            }
+          </div>
+
+          <!-- Right badge -->
+          @switch (item.status) {
+            @case ('active') {
+              <span class="text-[10px] font-bold text-blue-600 bg-blue-100 border border-blue-200/60 px-2 py-0.5 rounded-full flex-shrink-0 animate-pulse">
+                Processing
+              </span>
+            }
+            @case ('done') {
+              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-2 py-0.5 rounded-full flex-shrink-0">
+                Done
+              </span>
+            }
+            @case ('error') {
+              <span class="text-[10px] font-bold text-red-600 bg-red-50 border border-red-200/60 px-2 py-0.5 rounded-full flex-shrink-0">
+                Failed
+              </span>
+            }
+            @default {
+              <span class="text-[10px] font-semibold text-slate-400 bg-slate-100 border border-slate-200/60 px-2 py-0.5 rounded-full flex-shrink-0">
+                Queued
+              </span>
+            }
+          }
+        </div>
+      }
+    </div>
+
+    <!-- ── ZONE C: Footer ─────────────────────────────────────────────────── -->
+    <div class="px-6 py-4 border-t border-slate-100 flex-shrink-0"
+         [class]="isAllDone && errorCount === 0 ? 'bg-emerald-50/40' : isAllDone ? 'bg-amber-50/40' : 'bg-slate-50/50'">
+
+      @if (!isAllDone) {
+        <div class="flex items-center justify-center gap-2">
+          <svg class="h-3 w-3 text-slate-400 animate-spin flex-shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+          </svg>
+          <p class="text-[11px] text-slate-400 font-medium text-center">
+            {{ isLoading() ? 'Submitting to server…' : 'Do not close this window. Processing orders one by one.' }}
+          </p>
+        </div>
+      } @else if (errorCount === 0) {
+        <div class="flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <p class="text-[11px] font-semibold text-emerald-700">All {{ doneCount }} orders allocated successfully. This window will close shortly.</p>
+        </div>
+      } @else {
+        <div class="flex items-center justify-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5 text-amber-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <p class="text-[11px] font-semibold text-amber-700">
+            {{ doneCount }} succeeded · {{ errorCount }} failed. This window will close shortly.
+          </p>
+        </div>
+      }
+
+    </div>
+
+  </div>
+</div>
+
+

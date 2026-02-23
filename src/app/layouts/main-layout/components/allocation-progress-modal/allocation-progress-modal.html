@@ -1,0 +1,134 @@
+<!-- Backdrop — blocks all interaction -->
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[3px]">
+
+  <!-- Modal -->
+  <div class="w-full max-w-sm bg-white rounded-2xl shadow-2xl shadow-slate-900/25 border border-slate-200/60 overflow-hidden">
+
+    <!-- Top accent bar — animates as progress -->
+    <div class="h-1 bg-slate-100 relative overflow-hidden">
+      @if (!errorStep()) {
+        <div
+          class="absolute inset-y-0 left-0 bg-blue-500 transition-all duration-700 ease-in-out"
+          [style.width]="progressPercent + '%'"
+        ></div>
+      } @else {
+        <div class="absolute inset-0 bg-red-400"></div>
+      }
+    </div>
+
+    <!-- Header -->
+    <div class="px-6 pt-5 pb-4 border-b border-slate-100">
+      <div class="flex items-center gap-3">
+
+        <!-- Animated icon -->
+        @if (!errorStep()) {
+          <div class="h-9 w-9 rounded-xl bg-blue-50 flex items-center justify-center flex-shrink-0">
+            <svg class="h-[18px] w-[18px] text-blue-600 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-20" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
+              <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
+            </svg>
+          </div>
+        } @else {
+          <div class="h-9 w-9 rounded-xl bg-red-50 flex items-center justify-center flex-shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-[18px] w-[18px] text-red-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+          </div>
+        }
+
+        <div>
+          <h3 class="text-sm font-semibold text-slate-900 leading-tight">
+            {{ errorStep() ? 'Allocation Failed' : 'Allocating Order' }}
+          </h3>
+          <p class="text-[11px] text-slate-400 font-mono mt-0.5">{{ orderNumber() }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Steps list -->
+    <div class="px-6 py-4 space-y-1">
+      @for (step of steps; track step.key) {
+        <div
+          class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300"
+          [class]="getStepState(step) === 'active'  ? 'bg-blue-50/70'
+                 : getStepState(step) === 'error'   ? 'bg-red-50/70'
+                 : getStepState(step) === 'done'    ? 'bg-transparent'
+                 : 'bg-transparent'"
+        >
+          <!-- Step icon -->
+          <div class="flex-shrink-0 h-6 w-6 rounded-full flex items-center justify-center transition-all duration-300"
+               [class]="getStepState(step) === 'done'    ? 'bg-emerald-500'
+                      : getStepState(step) === 'active'  ? 'bg-blue-500'
+                      : getStepState(step) === 'error'   ? 'bg-red-400'
+                      : 'bg-slate-200'"
+          >
+            @switch (getStepState(step)) {
+              @case ('done') {
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              }
+              @case ('active') {
+                <div class="h-2 w-2 bg-white rounded-full animate-pulse"></div>
+              }
+              @case ('error') {
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              }
+              @default {
+                <div class="h-1.5 w-1.5 bg-slate-400 rounded-full"></div>
+              }
+            }
+          </div>
+
+          <!-- Step text -->
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-semibold leading-tight transition-colors"
+               [class]="getStepState(step) === 'active'  ? 'text-blue-700'
+                      : getStepState(step) === 'done'    ? 'text-emerald-700'
+                      : getStepState(step) === 'error'   ? 'text-red-600'
+                      : 'text-slate-400'"
+            >{{ step.label }}</p>
+            <p class="text-[10px] mt-0.5 transition-colors"
+               [class]="getStepState(step) === 'active'  ? 'text-blue-500'
+                      : getStepState(step) === 'done'    ? 'text-emerald-500'
+                      : getStepState(step) === 'error'   ? 'text-red-400'
+                      : 'text-slate-300'"
+            >{{ step.sublabel }}</p>
+          </div>
+
+          <!-- Active spinner badge -->
+          @if (getStepState(step) === 'active') {
+            <span class="text-[10px] font-semibold text-blue-500 bg-blue-100 px-2 py-0.5 rounded-full flex-shrink-0 animate-pulse">
+              Running
+            </span>
+          }
+          @if (getStepState(step) === 'done') {
+            <span class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex-shrink-0">
+              Done
+            </span>
+          }
+          @if (getStepState(step) === 'error') {
+            <span class="text-[10px] font-semibold text-red-500 bg-red-50 px-2 py-0.5 rounded-full flex-shrink-0">
+              Failed
+            </span>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Footer note -->
+    <div class="px-6 pb-5">
+      @if (!errorStep()) {
+        <p class="text-[11px] text-center text-slate-400">Please wait, do not close this window…</p>
+      } @else {
+        <p class="text-[11px] text-center text-red-400">Process halted. This modal will close automatically.</p>
+      }
+    </div>
+
+  </div>
+</div>
+
+
+

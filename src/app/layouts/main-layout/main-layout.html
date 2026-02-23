@@ -1,0 +1,24 @@
+<div class="app-shell min-h-dvh bg-[#F0F4F9]">
+
+  <app-dashboard-header />
+
+  <app-notification-container />
+
+  <app-kpi-sidebar [kpis]="kpis()" />
+
+  <app-analytics-sidebar />
+
+  <main class="max-w-screen-2xl mx-auto px-6 sm:px-10 py-7 sm:py-8 space-y-6">
+
+    <app-dashboard-title-bar [today]="today" />
+    
+    <app-orders-table
+      [allOrders]="allOrders()"
+      [isLoading]="isLoading()"
+    />
+
+  </main>
+
+</div>
+
+

@@ -1,0 +1,40 @@
+@if (items().length) {
+  <section
+    class="fixed inset-x-0 top-3 z-[60] flex flex-col items-center space-y-2 px-4 sm:px-6 md:items-end md:top-4 md:right-4 md:left-auto"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    @for (toast of items(); track trackById($index, toast)) {
+      <article
+        class="toast"
+        [ngClass]="{
+          'toast-success': toast.variant === 'success',
+          'toast-error': toast.variant === 'error',
+          'toast-info': toast.variant === 'info',
+          'toast-warning': toast.variant === 'warning'
+        }"
+      >
+        <div class="toast-body">
+          @if (toast.title) {
+            <h2 class="toast-title">
+              {{ toast.title }}
+            </h2>
+          }
+          <p class="toast-message">
+            {{ toast.message }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="toast-close"
+          (click)="dismiss(toast.id)"
+          aria-label="Dismiss notification"
+        >
+          ✕
+        </button>
+      </article>
+    }
+  </section>
+}
+

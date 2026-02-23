@@ -1,0 +1,78 @@
+<div class="px-5 py-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50/50">
+
+  <!-- Left: count + rows-per-page -->
+  <div class="flex items-center gap-3">
+    <p class="text-[11px] text-slate-400">
+      Showing
+      <span class="font-semibold text-slate-600">{{ pageStart() }}</span>–<span class="font-semibold text-slate-600">{{ pageEnd() }}</span>
+      of
+      <span class="font-semibold text-slate-600">{{ totalItems() }}</span>
+      orders
+    </p>
+    <div class="h-3 w-px bg-slate-200"></div>
+    <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
+      Rows
+      <select
+        [value]="pageSize()"
+        (change)="changePageSize($event)"
+        class="ml-1 px-1.5 py-0.5 text-[11px] border border-slate-200 rounded bg-white focus:outline-none focus:ring-1 focus:ring-blue-400 text-slate-600 cursor-pointer"
+      >
+        <option [value]="10">10</option>
+        <option [value]="20">20</option>
+        <option [value]="50">50</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Right: page buttons -->
+  <div class="flex items-center gap-1">
+
+    <!-- First -->
+    <button
+      (click)="goToPage(1)"
+      [disabled]="currentPage() === 1"
+      title="First page"
+      class="h-6 w-6 rounded border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-white hover:text-slate-900 hover:border-slate-300 transition-all text-[10px] disabled:opacity-35 disabled:cursor-not-allowed"
+    >«</button>
+
+    <!-- Prev -->
+    <button
+      (click)="goToPage(currentPage() - 1)"
+      [disabled]="currentPage() === 1"
+      title="Previous page"
+      class="h-6 w-6 rounded border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-white hover:text-slate-900 hover:border-slate-300 transition-all text-[10px] disabled:opacity-35 disabled:cursor-not-allowed"
+    >‹</button>
+
+    <!-- Numbered pages + ellipsis -->
+    @for (page of visiblePages(); track page) {
+      @if (page === -1) {
+        <span class="h-6 px-1 flex items-center text-slate-400 text-[10px]">…</span>
+      } @else {
+        <button
+          (click)="goToPage(page)"
+          class="h-6 min-w-6 px-1.5 rounded text-[10px] font-semibold transition-all border"
+          [class]="page === currentPage()
+            ? 'bg-blue-600 text-white border-blue-600 shadow-sm shadow-blue-500/30'
+            : 'border-slate-200 text-slate-500 hover:bg-white hover:text-slate-900 hover:border-slate-300'"
+        >{{ page }}</button>
+      }
+    }
+
+    <!-- Next -->
+    <button
+      (click)="goToPage(currentPage() + 1)"
+      [disabled]="currentPage() === totalPages()"
+      title="Next page"
+      class="h-6 w-6 rounded border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-white hover:text-slate-900 hover:border-slate-300 transition-all text-[10px] disabled:opacity-35 disabled:cursor-not-allowed"
+    >›</button>
+
+    <!-- Last -->
+    <button
+      (click)="goToPage(totalPages())"
+      [disabled]="currentPage() === totalPages()"
+      title="Last page"
+      class="h-6 w-6 rounded border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-white hover:text-slate-900 hover:border-slate-300 transition-all text-[10px] disabled:opacity-35 disabled:cursor-not-allowed"
+    >»</button>
+
+  </div>
+</div>
