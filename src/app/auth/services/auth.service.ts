@@ -1,4 +1,4 @@
-import { Injectable, inject, signal, computed } from '@angular/core';
+import { Injectable, inject, signal, computed, NgZone } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap, throwError, catchError } from 'rxjs';
@@ -50,6 +50,7 @@ export class AuthService {
 
   private http   = inject(HttpClient);
   private router = inject(Router);
+  private ngZone = inject(NgZone);
 
   private readonly BASE = environment.apiAuthUrl;
 
@@ -72,6 +73,23 @@ export class AuthService {
   });
   readonly userFirstName = computed(() => this._currentUser()?.firstName ?? '');
 
+  private expiryTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    // On app start: if a token already exists in localStorage,
+    // check whether it has expired and schedule auto-logout if still valid.
+    const token = this._token();
+    if (token) {
+      const msLeft = this.msUntilExpiry(token);
+      if (msLeft <= 0) {
+        // Token already expired while the tab was closed — clear immediately
+        this.clear();
+      } else {
+        this.scheduleAutoLogout(msLeft);
+      }
+    }
+  }
+
   // ── Token accessors ────────────────────────────────────────────────────
   getToken(): string | null { return this._token(); }
 
@@ -93,14 +111,20 @@ export class AuthService {
     );
   }
 
-  logout(): void {
+  logout(reason: 'logout' | 'session_expired' = 'logout'): void {
+    this.clearExpiryTimer();
     // Fire-and-forget — backend revokes the token
-    const token = this._token();
-    if (token) {
+    if (this._token()) {
       this.http.post(`${this.BASE}/logout`, {}).subscribe({ error: () => {} });
     }
+
     this.clear();
-    this.router.navigate(['/login']);
+
+    if (reason === 'session_expired') {
+      this.router.navigate(['/login'], { queryParams: { reason: 'session_expired' } });
+    } else {
+      this.router.navigate(['/login']);
+    }
   }
 
   /**
@@ -121,6 +145,38 @@ export class AuthService {
     );
   }
 
+  // ── Token expiry ─────────────────────────────────────────────────────────
+
+  private scheduleAutoLogout(msUntilExpiry: number): void {
+    this.clearExpiryTimer();
+
+    this.ngZone.runOutsideAngular(() => {
+      this.expiryTimer = setTimeout(() => {
+        // Re-enter Angular zone so navigation + signal updates are detected
+        this.ngZone.run(() => this.logout('session_expired'));
+      }, msUntilExpiry);
+    });
+  }
+
+  private clearExpiryTimer(): void {
+    if (this.expiryTimer !== null) {
+      clearTimeout(this.expiryTimer);
+      this.expiryTimer = null;
+    }
+  }
+
+  private msUntilExpiry(token: string): number {
+    try {
+      const payloadB64 = token.split('.')[1];
+      if (!payloadB64) return 0;
+      const payload = JSON.parse(atob(payloadB64));
+      const expMs   = (payload.exp ?? 0) * 1000;         // JWT exp is in seconds
+      return Math.max(0, expMs - Date.now());
+    } catch {
+      return 0;
+    }
+  }
+
   // ── Internals ──────────────────────────────────────────────────────────
 
   private persist(auth: AuthResponse): void {
@@ -128,6 +184,11 @@ export class AuthService {
     localStorage.setItem(USER_KEY, JSON.stringify(auth.user));
     this._token.set(auth.accessToken);
     this._currentUser.set(auth.user);
+
+    const msLeft = this.msUntilExpiry(auth.accessToken);
+    if (msLeft > 0) {
+      this.scheduleAutoLogout(msLeft);
+    }
   }
 
   private clear(): void {
@@ -162,4 +223,7 @@ export class AuthService {
     return err?.error?.message ?? err?.message ?? 'An unexpected error occurred.';
   }
 }
+
+
+
 

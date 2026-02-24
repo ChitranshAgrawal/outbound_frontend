@@ -1,7 +1,6 @@
 import { HttpInterceptorFn, HttpRequest, HttpHandlerFn, HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { catchError, throwError } from 'rxjs';
-import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 export const authInterceptor: HttpInterceptorFn = (
@@ -9,7 +8,6 @@ export const authInterceptor: HttpInterceptorFn = (
   next: HttpHandlerFn
 ) => {
   const authService = inject(AuthService);
-  const router      = inject(Router);
 
   const token = authService.getToken();
 
@@ -25,10 +23,12 @@ export const authInterceptor: HttpInterceptorFn = (
       // 401 means token is expired / revoked → clear session, go to login
       if (err.status === 401 && !isPublic) {
         authService.logout();
-        router.navigate(['/login'], { queryParams: { reason: 'session_expired' } });
       }
       return throwError(() => err);
     })
   );
 };
+
+
+
 
